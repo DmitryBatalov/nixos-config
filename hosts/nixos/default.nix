@@ -31,11 +31,12 @@
     proxy = {
       nixDaemon.enable = true;
       remote = {
-        # Load-bearing. This is the upstream end of the SOCKS5 tunnel, and it
-        # is a separate concern from any host this repo deploys -- nothing here
-        # manages this box. Everything that reaches the network through the
-        # proxy depends on it: chromium, Rider, and every nix-daemon fetch
-        # including cache.nixos.org, so builds stop working without it.
+        # Load-bearing. This is the upstream end of the SOCKS5 tunnel: vega,
+        # configured in hosts/vega and deployed from here. Everything that
+        # reaches the network through the proxy depends on it: chromium,
+        # Rider, and every nix-daemon fetch including cache.nixos.org, so
+        # builds stop working without it -- including a build meant to fix
+        # vega. Build its closure before touching the box.
         host = "45.151.68.245";
         user = "dmitry";
         port = 443;
