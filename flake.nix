@@ -82,6 +82,11 @@
       atlas = mkHost {
         modules = [./hosts/atlas];
       };
+
+      # The tunnel VPS. Built here and pushed, see hosts/vega.
+      vega = mkHost {
+        modules = [./hosts/vega];
+      };
     };
   };
 }
