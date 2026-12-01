@@ -33,6 +33,14 @@ in {
         # -- which is the opposite of what Bluetooth headsets need, and nothing
         # here asks for low latency.
 
+        # module-x11-bell plays a sound when an X11 client rings the bell. Under
+        # sway that means only Xwayland, and when Xwayland exits the module's
+        # I/O error handler segfaults the whole pipewire daemon. The flat,
+        # quoted key is what the stock pipewire.conf condition checks.
+        extraConfig.pipewire."10-no-x11-bell" = {
+          "context.properties" = {"module.x11.bell" = false;};
+        };
+
         wireplumber.extraConfig = {
           # Boost Bluetooth sink priority so it's always preferred
           "10-bluetooth-priority" = {
