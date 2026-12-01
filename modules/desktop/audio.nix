@@ -42,6 +42,18 @@ in {
         };
 
         wireplumber.extraConfig = {
+          # Every codec except LDAC. With LDAC the FreeBuds went silent while
+          # PipeWire reported the stream as running, with no error logged;
+          # switching the same connection to AAC brought the sound back. The
+          # headset only offers LDAC with its dual connection turned off.
+          # This list also gates the HFP (microphone) codecs, hence cvsd, msbc
+          # and the lc3 ones. Remove the block to go back to all codecs.
+          "10-bluetooth-codecs" = {
+            "monitor.bluez.properties" = {
+              "bluez5.codecs" = ["sbc" "sbc_xq" "aac" "cvsd" "msbc" "lc3_swb" "lc3_a127"];
+            };
+          };
+
           # Boost Bluetooth sink priority so it's always preferred
           "10-bluetooth-priority" = {
             "monitor.bluez.rules" = [
