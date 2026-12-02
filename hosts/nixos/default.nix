@@ -31,15 +31,17 @@
     proxy = {
       nixDaemon.enable = true;
       remote = {
-        # Load-bearing. This is the upstream end of the SOCKS5 tunnel: vega,
-        # configured in hosts/vega and deployed from here. Everything that
-        # reaches the network through the proxy depends on it: chromium,
-        # Rider, and every nix-daemon fetch including cache.nixos.org, so
-        # builds stop working without it -- including a build meant to fix
-        # vega. Build its closure before touching the box.
-        host = "45.151.68.245";
+        # Load-bearing. Everything that reaches the network through the proxy
+        # depends on it: chromium, Rider, and every nix-daemon fetch including
+        # cache.nixos.org, so builds stop working without it.
+        #
+        # The address is gamma, a relay inside the country; port 2222 there is
+        # passed straight through to sshd on vega, the exit abroad. So the
+        # login and the host key are vega's, and the public address of the
+        # tunnel is vega's too. To change the exit, edit hosts/gamma, not this.
+        host = "2.56.89.98";
         user = "dmitry";
-        port = 443;
+        port = 2222;
       };
     };
 
