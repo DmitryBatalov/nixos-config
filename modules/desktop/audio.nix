@@ -46,11 +46,14 @@ in {
           # PipeWire reported the stream as running, with no error logged;
           # switching the same connection to AAC brought the sound back. The
           # headset only offers LDAC with its dual connection turned off.
-          # This list also gates the HFP (microphone) codecs, hence cvsd, msbc
-          # and the lc3 ones. Remove the block to go back to all codecs.
+          # This list also gates the HFP (microphone) codecs. Only narrowband
+          # cvsd is left: with the wideband ones (msbc, lc3) the SCO link kept
+          # failing right after connect on the Intel AX201 ("SCO packet for
+          # unknown connection handle"), and the A2DP stream came back silent.
+          # Remove the block to go back to all codecs.
           "10-bluetooth-codecs" = {
             "monitor.bluez.properties" = {
-              "bluez5.codecs" = ["sbc" "sbc_xq" "aac" "cvsd" "msbc" "lc3_swb" "lc3_a127"];
+              "bluez5.codecs" = ["sbc" "sbc_xq" "aac" "cvsd"];
             };
           };
 
