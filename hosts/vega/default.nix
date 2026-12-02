@@ -28,20 +28,25 @@ in {
   # ============================= What this machine is =============================
 
   # A small rented VPS abroad (1 vCPU, 1 GB RAM, 15 GB disk) whose only job is
-  # to terminate SSH tunnels on :443 -- the one port that reliably gets
-  # through the home ISP's DPI. The workstation's ssh-tunnel, the LAN router
+  # to terminate SSH tunnels. The workstation's ssh-tunnel, the LAN router
   # and a phone all dial in here, so every proxied fetch depends on it.
+  #
+  # sshd listens on :22, not :443. Since 2026-12 inbound TCP 80 and 443 to
+  # this address are dropped somewhere on the way in: a capture on the box
+  # showed those SYNs never arriving, while other ports got through. Do not
+  # move sshd back to 443 without probing it first -- the firewall opens only
+  # sshd's port, so a wrong one locks the machine out.
   #
   # Too small to evaluate nixpkgs, let alone build: the closure is built on
   # the workstation and pushed with
-  #   nixos-rebuild switch --flake .#vega --target-host root@<host> (port 443)
+  #   nixos-rebuild switch --flake .#vega --target-host root@<host>
   # so this box only ever receives store paths.
 
   # ============================= SSH =============================
 
   services.openssh = {
     enable = true;
-    ports = [443];
+    ports = [22];
     # All three, so the fingerprint every client already trusts survives the
     # move from Debian: the keys themselves were carried over on install.
     hostKeys = [
