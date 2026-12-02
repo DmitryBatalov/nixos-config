@@ -87,6 +87,11 @@
       vega = mkHost {
         modules = [./hosts/vega];
       };
+
+      # Second tunnel VPS, same profile as vega. See hosts/gamma.
+      gamma = mkHost {
+        modules = [./hosts/gamma];
+      };
     };
   };
 }
