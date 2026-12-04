@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 if systemctl --user is-active --quiet ssh-tunnel; then
-    echo '{"text":"󰒄 :1081","alt":"connected","class":"connected","tooltip":"SSH tunnel active on port 1081"}'
+    echo '{"text":"󰒄 :1081","alt":"connected","class":"connected","tooltip":"SOCKS5 proxy active on port 1081"}'
 else
-    echo '{"text":"󰒃 :1081","alt":"disconnected","class":"disconnected","tooltip":"SSH tunnel inactive"}'
+    echo '{"text":"󰒃 :1081","alt":"disconnected","class":"disconnected","tooltip":"SOCKS5 proxy inactive"}'
 fi

@@ -26,25 +26,19 @@ in {
     Install.WantedBy = ["graphical-session.target"];
   };
 
+  # Keep the unit name for the existing Waybar controls. The listener remains
+  # compatible with ssh -D, but instead of an SSH server it binds outgoing
+  # connections to bindAddress, which the host routes into its tunnel.
   systemd.user.services.ssh-tunnel = {
-    Unit = {
-      Description = "SSH SOCKS5 proxy tunnel";
-      After = ["ssh-add-keys.service"];
-      Requires = ["ssh-add-keys.service"];
-    };
+    Unit.Description = "Local SOCKS5 proxy over WireGuard";
     Service = {
-      Environment = "SSH_AUTH_SOCK=%t/ssh-agent";
-      ExecStart = lib.concatStringsSep " " [
-        "${pkgs.openssh}/bin/ssh"
-        "-D ${toString proxy.socksPort}"
-        "-N"
-        "-C"
-        "-p ${toString proxy.remote.port}"
-        "-o ServerAliveInterval=30"
-        "-o ServerAliveCountMax=3"
-        "-o ExitOnForwardFailure=yes"
-        "${proxy.remote.user}@${proxy.remote.host}"
-      ];
+      ExecStart = lib.concatStringsSep " " ([
+          "${pkgs.microsocks}/bin/microsocks"
+          "-i ${proxy.socksAddress}"
+          "-p ${toString proxy.socksPort}"
+        ]
+        ++ lib.optional (proxy.bindAddress != null) "-b ${proxy.bindAddress}");
+      LimitNOFILE = 65536;
       Restart = "on-failure";
       RestartSec = 5;
     };

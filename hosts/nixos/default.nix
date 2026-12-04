@@ -1,4 +1,11 @@
-{username, ...}: {
+{
+  pkgs,
+  username,
+  ...
+}: let
+  wgAddress = "10.66.0.4";
+  wgTable = "51820";
+in {
   imports = [
     ../../modules
 
@@ -25,24 +32,12 @@
       '';
     };
 
-    # Change the tunnel endpoint here and nowhere else: the user service, the
-    # chromium flag, Rider's proxychains config and the nix-daemon env all
-    # derive from these.
+    # The local SOCKS5 address stays fixed: the user service, chromium flag,
+    # Rider's proxychains config and nix-daemon environment all derive from it.
+    # Its traffic, and only its traffic, reaches the internet through wg0 below.
     proxy = {
       nixDaemon.enable = true;
-      remote = {
-        # Load-bearing. Everything that reaches the network through the proxy
-        # depends on it: chromium, Rider, and every nix-daemon fetch including
-        # cache.nixos.org, so builds stop working without it.
-        #
-        # The address is gamma, a relay inside the country; port 2222 there is
-        # passed straight through to sshd on vega, the exit abroad. So the
-        # login and the host key are vega's, and the public address of the
-        # tunnel is vega's too. To change the exit, edit hosts/gamma, not this.
-        host = "2.56.89.98";
-        user = "dmitry";
-        port = 2222;
-      };
+      bindAddress = wgAddress;
     };
 
     desktop = {
@@ -109,6 +104,30 @@
       # /dev/kvm from the nix build sandbox.
       libvirt.enable = false;
     };
+  };
+
+  # A split tunnel through gamma and its Xray exit, carrying only what goes
+  # through the SOCKS5 proxy. The tunnel's routes live in their own table,
+  # not in the default route, and only packets sourced from wgAddress, where
+  # the proxy binds its outgoing connections, look that table up. Everything
+  # else, DNS included, goes out directly. With wg0 down the address is gone,
+  # so the proxy fails closed instead of leaking out directly.
+  networking.wg-quick.interfaces.wg0 = {
+    address = ["${wgAddress}/32"];
+    table = wgTable;
+    postUp = "${pkgs.iproute2}/bin/ip rule add from ${wgAddress} lookup ${wgTable}";
+    preDown = "${pkgs.iproute2}/bin/ip rule del from ${wgAddress} lookup ${wgTable}";
+    # Root-only, outside /home: anything running as the user could otherwise
+    # read it and join gamma as this peer.
+    privateKeyFile = "/var/lib/wireguard/gamma.key";
+    peers = [
+      {
+        publicKey = "XfjqUXQM7Op4yrQypKNrZK7sKGYxycN9+tVH2+i01kE=";
+        endpoint = "2.56.89.98:51820";
+        allowedIPs = ["0.0.0.0/0"];
+        persistentKeepalive = 25;
+      }
+    ];
   };
 
   # ============================= Host specifics =============================

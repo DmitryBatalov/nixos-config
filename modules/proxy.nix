@@ -6,9 +6,9 @@
   cfg = config.local.proxy;
   socks = "socks5h://${cfg.socksAddress}:${toString cfg.socksPort}";
 in {
-  # The single source of truth for the SOCKS5 tunnel. The endpoint has moved
-  # twice already (vega -> critical-olive -> vega), so the home-manager side
-  # reads these through `osConfig` rather than repeating the numbers.
+  # The single source of truth for the local SOCKS5 listener. Its transport
+  # can change without touching consumers: the home-manager side reads the
+  # address through `osConfig` rather than repeating it.
   options.local.proxy = {
     socksAddress = lib.mkOption {
       type = lib.types.str;
@@ -22,26 +22,19 @@ in {
       description = "Port the local SOCKS5 proxy listens on.";
     };
 
-    remote = {
-      host = lib.mkOption {
-        type = lib.types.str;
-        description = "Host the ssh-tunnel user service dials out to.";
-      };
-
-      user = lib.mkOption {
-        type = lib.types.str;
-        description = "SSH user on the tunnel host.";
-      };
-
-      port = lib.mkOption {
-        type = lib.types.port;
-        default = 22;
-        description = "SSH port on the tunnel host.";
-      };
+    bindAddress = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "10.66.0.4";
+      description = ''
+        Source address for the proxy's outgoing connections. A policy-routing
+        rule on this address can then send proxied traffic, and only that,
+        through a tunnel.
+      '';
     };
 
     nixDaemon.enable =
-      lib.mkEnableOption "routing every nix-daemon HTTP fetch through the SOCKS5 tunnel";
+      lib.mkEnableOption "routing every nix-daemon HTTP fetch through the local SOCKS5 proxy";
   };
 
   config = lib.mkIf cfg.nixDaemon.enable {
@@ -62,8 +55,8 @@ in {
     # and breaks silently when Fastly rotates POPs.
     #
     # Trade-off accepted: the tunnel is now a hard dependency for every build.
-    # If builds start timing out, check ssh-tunnel first -- systemd reports it
-    # active even when it has stopped carrying traffic.
+    # If builds start timing out, check ssh-tunnel and wg0 first -- systemd can
+    # report the SOCKS listener active even when the tunnel carries no traffic.
     #
     # Side effect worth knowing: fetchurl lists these in its impureEnvVars, so
     # every fixed-output derivation inherits the proxy from here too.
