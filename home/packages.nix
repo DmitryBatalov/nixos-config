@@ -8,7 +8,7 @@
   home.packages = [
     pkgs.flameshot
     pkgs.unstable.telegram-desktop
-    pkgs.libreoffice-qt6-fresh
+    pkgs.libreoffice-qt
     pkgs.freecad
     # Slicer for the Bambu Lab printer, AMS included. Replaces bambu-studio,
     # whose meta.unfree keeps it out of the binary cache, so every nixpkgs bump

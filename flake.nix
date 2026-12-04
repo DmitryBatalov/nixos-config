@@ -3,10 +3,10 @@
 
   inputs = {
     # Indirect (registry) ref, unlike every other input here. Rewriting it as
-    # github:NixOS/nixpkgs/nixos-26.05 would re-resolve the input and silently
+    # github:NixOS/nixpkgs/nixos-26.11 would re-resolve the input and silently
     # bump nixpkgs, so it is left for a deliberate flake update rather than
     # changed as a side effect of a refactor.
-    nixpkgs.url = "nixpkgs/nixos-26.05";
+    nixpkgs.url = "nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     # Pinned for Rider ONLY. This is the last nixpkgs-unstable rev whose
     # jetbrains.rider derivation matches the build already in the Nix store.
@@ -15,7 +15,7 @@
     # cached build (no download). Revisit once a working download path exists.
     nixpkgs-rider.url = "github:NixOS/nixpkgs/331800de5053fcebacf6813adb5db9c9dca22a0c";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     disko = {
