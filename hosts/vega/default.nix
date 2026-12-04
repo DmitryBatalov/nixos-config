@@ -94,7 +94,7 @@ in {
     # The LAN router's autossh tunnel.
     (tunnelOnly "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL3aYDl9eaH+XWtIb249xeRmJDu/RQO77Myl5YIS/Lfv")
     # The phone.
-    (tunnelOnly "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINL7vRSKovX4Rawb+LdF4+jhKAVUwDbIT5xvz0URKwjj")
+    (tunnelOnly "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPBtkgmJ/ivpY7UON45Tew7lXZ+jL7EjbxFBZ2ToYad4")
   ];
 
   # Other people's tunnel accounts are not declared here, to keep them out of
