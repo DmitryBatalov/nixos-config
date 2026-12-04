@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   modulesPath,
   pkgs,
@@ -18,6 +19,66 @@
     echo "This account only carries SSH tunnels." >&2
     exec ${pkgs.coreutils}/bin/sleep infinity
   '';
+
+  # WireGuard exit, see "WireGuard exit via euler" below.
+  wgNet = "10.66.0";
+  wgPort = 51820;
+  tproxyPort = 12345;
+  wgExitLink = "/var/lib/wg-exit/exit.link";
+
+  wgExitConfig = pkgs.writeShellApplication {
+    name = "wg-exit-config";
+    runtimeInputs = [pkgs.jq pkgs.coreutils config.services.xray.package];
+    text = ''
+      umask 077
+      mkdir -p /run/wg-exit
+
+      # vless://UUID@HOST:PORT?k=v&...#label
+      link=$(tr -d '\n' < ${wgExitLink})
+      link=''${link#vless://}
+      link=''${link%%#*}
+      uuid=''${link%%@*}
+      rest=''${link#*@}
+      hostport=''${rest%%\?*}
+      query=''${rest#*\?}
+      param() { tr '&' '\n' <<< "$query" | sed -n "s/^$1=//p"; }
+
+      jq -n \
+        --arg id "$uuid" \
+        --arg host "''${hostport%:*}" \
+        --argjson port "''${hostport##*:}" \
+        --arg sni "$(param sni)" \
+        --arg pbk "$(param pbk)" \
+        --arg sid "$(param sid)" \
+        --arg fp "$(param fp)" \
+        '{
+          # No access log: it would record every site each peer visits.
+          log: { loglevel: "warning", access: "none" },
+          inbounds: [{
+            tag: "wg-peers",
+            listen: "0.0.0.0",
+            port: ${toString tproxyPort},
+            protocol: "dokodemo-door",
+            settings: { network: "tcp,udp", followRedirect: true },
+            streamSettings: { sockopt: { tproxy: "tproxy" } },
+            sniffing: { enabled: true, destOverride: [ "http", "tls", "quic" ], routeOnly: true }
+          }],
+          outbounds: [{
+            tag: "exit",
+            protocol: "vless",
+            settings: { vnext: [{ address: $host, port: $port, users: [{ id: $id, encryption: "none" }] }] },
+            streamSettings: {
+              network: "xhttp",
+              xhttpSettings: { path: "/", mode: "auto" },
+              security: "reality",
+              realitySettings: { serverName: $sni, publicKey: $pbk, shortId: $sid, fingerprint: $fp }
+            }
+          }]
+        }' > /run/wg-exit/xray.new.json
+      xray run -test -config /run/wg-exit/xray.new.json >/dev/null
+      mv /run/wg-exit/xray.new.json /run/wg-exit/xray.json
+    '';
+  };
 in {
   imports = [
     ../../modules
@@ -164,6 +225,104 @@ in {
     extraCommands = ''
       iptables -w -t nat -A nixos-nat-post -o eth0 -p tcp -d 45.151.68.245 --dport 22 -j MASQUERADE
     '';
+  };
+
+  # ============================= WireGuard exit via euler =============================
+
+  # A second way in, for people who should not need an SSH client. WireGuard
+  # gets through between domestic addresses (tested 2026-12-03), but not
+  # across the border, so it ends here: everything a peer sends is taken by
+  # Xray through a transparent proxy and carried abroad as VLESS + Reality
+  # over XHTTP, which the border filter lets through at full speed.
+  #
+  # The exit's credentials are a vless:// client link, kept out of the
+  # repository in wgExitLink (root, 0600). Without that file Xray does not
+  # start and peers get no traffic; the SSH relay above is unaffected.
+  # Peers are named only by address here; who is who is not written down
+  # in this public repository.
+
+  networking.wireguard.interfaces.wg0 = {
+    ips = ["${wgNet}.1/24"];
+    listenPort = wgPort;
+    privateKeyFile = "/var/lib/wireguard/wg0.key";
+    generatePrivateKeyFile = true;
+    peers = [
+      {
+        publicKey = "/Om10Yp0MlmBZmgQ+mSkTVNy7Zq8WnFIz+3H0I0H7gI=";
+        allowedIPs = ["${wgNet}.2/32"];
+      }
+      {
+        publicKey = "PfdnveSCuLCouK61vvA/XpV8dqp6uAZHPYLINvIecTk=";
+        allowedIPs = ["${wgNet}.3/32"];
+      }
+      {
+        publicKey = "OtGYecgYDQPMtiGRBFams3NIpv/kGk35T+DmVhjbHEU=";
+        allowedIPs = ["${wgNet}.4/32"];
+      }
+    ];
+  };
+
+  networking.firewall = {
+    allowedUDPPorts = [wgPort];
+    # Tproxied packets still carry their real destination when they reach
+    # INPUT, so the firewall has to let everything from peers in.
+    trustedInterfaces = ["wg0"];
+    # TPROXY hands every TCP and UDP packet from a peer to Xray, unless it is
+    # meant for a private address. Only traffic arriving on wg0 is touched,
+    # so this host's own connections, the relay and sshd never go near it.
+    extraCommands = ''
+      ${pkgs.iproute2}/bin/ip rule del fwmark 1 lookup 100 2>/dev/null || true
+      ${pkgs.iproute2}/bin/ip rule add fwmark 1 lookup 100
+      ${pkgs.iproute2}/bin/ip route replace local 0.0.0.0/0 dev lo table 100
+
+      iptables -w -t mangle -N wg-exit 2>/dev/null || true
+      iptables -w -t mangle -F wg-exit
+      for net in 0.0.0.0/8 10.0.0.0/8 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/4 255.255.255.255/32; do
+        iptables -w -t mangle -A wg-exit -d "$net" -j RETURN
+      done
+      iptables -w -t mangle -A wg-exit -p tcp -j TPROXY --on-port ${toString tproxyPort} --tproxy-mark 1
+      iptables -w -t mangle -A wg-exit -p udp -j TPROXY --on-port ${toString tproxyPort} --tproxy-mark 1
+      iptables -w -t mangle -C PREROUTING -i wg0 -j wg-exit 2>/dev/null \
+        || iptables -w -t mangle -A PREROUTING -i wg0 -j wg-exit
+
+      # Everything a peer may reach abroad is delivered locally to Xray, so
+      # nothing from wg0 ever needs forwarding. What would be forwarded is
+      # the private ranges skipped above: other peers and the provider's
+      # internal network. Peers are other people; keep them out of both.
+      iptables -w -C FORWARD -i wg0 -j DROP 2>/dev/null \
+        || iptables -w -I FORWARD -i wg0 -j DROP
+    '';
+    extraStopCommands = ''
+      iptables -w -D FORWARD -i wg0 -j DROP 2>/dev/null || true
+      iptables -w -t mangle -D PREROUTING -i wg0 -j wg-exit 2>/dev/null || true
+      iptables -w -t mangle -F wg-exit 2>/dev/null || true
+      iptables -w -t mangle -X wg-exit 2>/dev/null || true
+      ${pkgs.iproute2}/bin/ip rule del fwmark 1 lookup 100 2>/dev/null || true
+    '';
+  };
+
+  # Builds Xray's config from the link at start, so the credentials never
+  # enter the Nix store.
+  systemd.services.wg-exit-config = {
+    description = "Generate the Xray client config from the exit link";
+    before = ["xray.service"];
+    requiredBy = ["xray.service"];
+    unitConfig.ConditionPathExists = wgExitLink;
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = lib.getExe wgExitConfig;
+    };
+  };
+
+  services.xray = {
+    enable = true;
+    settingsFile = "/run/wg-exit/xray.json";
+  };
+  systemd.services.xray = {
+    after = ["wg-exit-config.service"];
+    restartTriggers = [wgExitConfig];
+    unitConfig.ConditionPathExists = wgExitLink;
   };
 
   # The provider's panel resets the root password through the guest agent.
