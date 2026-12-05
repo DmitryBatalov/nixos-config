@@ -24,6 +24,7 @@
   wgNet = "10.66.0";
   wgPort = 51820;
   tproxyPort = 12345;
+  socksPort = 1080;
   wgExitLink = "/var/lib/wg-exit/exit.link";
 
   wgExitConfig = pkgs.writeShellApplication {
@@ -62,6 +63,14 @@
             settings: { network: "tcp,udp", followRedirect: true },
             streamSettings: { sockopt: { tproxy: "tproxy" } },
             sniffing: { enabled: true, destOverride: [ "http", "tls", "quic" ], routeOnly: true }
+          }, {
+            # For clients that can only speak SSH: they forward a local port
+            # here (ssh -L) and leave through the same exit as the peers.
+            tag: "ssh-clients",
+            listen: "127.0.0.1",
+            port: ${toString socksPort},
+            protocol: "socks",
+            settings: { auth: "noauth", udp: false }
           }],
           outbounds: [{
             tag: "exit",
