@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  username,
   ...
 }: let
   cfg = config.local.desktop.sway;
@@ -63,5 +64,13 @@ in {
       gvfs.enable = true;
       tumbler.enable = true;
     };
+
+    # home-manager's activation runs at boot, before any login, and its dconf
+    # step starts a throwaway D-Bus session. With gvfs installed that session
+    # also starts gvfsd-fuse, which has no XDG_RUNTIME_DIR to mount under and
+    # falls back to ~/.gvfs; the bus then goes away and leaves a dead FUSE
+    # mount that root cannot stat, which fails the nightly backup. dconf needs
+    # no virtual filesystems.
+    systemd.services."home-manager-${username}".environment.GIO_USE_VFS = "local";
   };
 }
