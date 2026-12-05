@@ -227,7 +227,6 @@ bindsym $mod+Shift+p exec ~/.config/sway/scripts/power-profiles
 
 # bind program to workspace and focus to them on startup:
 # class matchers for XWayland apps
-assign [class="jetbrains-rider"] $ws1
 assign [class="Terminal"] $ws1
 assign [class="(?i)firefox"] $ws2
 assign [class="chromium"] $ws2

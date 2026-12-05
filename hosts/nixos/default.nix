@@ -32,8 +32,8 @@ in {
       '';
     };
 
-    # The local SOCKS5 address stays fixed: the user service, chromium flag,
-    # Rider's proxychains config and nix-daemon environment all derive from it.
+    # The local SOCKS5 address stays fixed: the user service, chromium flag and
+    # nix-daemon environment all derive from it.
     # Its traffic, and only its traffic, reaches the internet through wg0 below.
     proxy = {
       nixDaemon.enable = true;
