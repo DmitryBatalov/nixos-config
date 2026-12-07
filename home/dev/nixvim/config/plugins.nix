@@ -20,6 +20,22 @@
       # Keep upstream's other guarantee: *some* `dotnet` on PATH. Fantomas.Client
       # starts `dotnet tool list` by bare name, which resolves via PATH only.
       export PATH=$PATH:${sdk}/bin
+
+      # Trial switch: `FSHARP_LSP=ranvier nvim` starts ranvierautocomplete
+      # (https://github.com/ranvier-org/ranvier-fsharp) in place of FSAC.
+      # It is not in nixpkgs, so it comes from the dotnet global tool store:
+      #   dotnet tool install -g Ranvier.AutoComplete
+      # It needs a .NET 10 runtime under DOTNET_ROOT, i.e. a project whose
+      # devShell provides the .NET 10 SDK. Neovim still names the client
+      # `fsautocomplete`, so the solution picker and handlers keep working.
+      ranvier="$HOME/.dotnet/tools/ranvierautocomplete"
+      if [ "$FSHARP_LSP" = ranvier ]; then
+        if [ -x "$ranvier" ]; then
+          exec "$ranvier" "$@"
+        fi
+        echo "FSHARP_LSP=ranvier, but $ranvier is missing; starting fsautocomplete" >&2
+      fi
+
       exec ${pkgs.fsautocomplete}/lib/fsautocomplete/fsautocomplete "$@"
     '';
 
@@ -134,6 +150,34 @@ in {
       settings = {
         progress.display.render_limit = 3;
         notification.window.max_height = 3;
+        # Title the progress group with the name the server reported in
+        # `initialize`, not the client name. The F# client is always called
+        # `fsautocomplete`, but FSHARP_LSP=ranvier runs ranvierautocomplete
+        # behind it, and the title should say which one is working.
+        progress.notification_group.__raw = ''
+          function(msg)
+            local client = msg.lsp_client
+            local info = client.server_info
+            if info and info.name then
+              return info.name
+            end
+            return client.name
+          end
+        '';
+        # Same key as above, so the group is cleared when the server detaches.
+        progress.clear_on_detach.__raw = ''
+          function(client_id)
+            local client = vim.lsp.get_client_by_id(client_id)
+            if not client then
+              return nil
+            end
+            local info = client.server_info
+            if info and info.name then
+              return info.name
+            end
+            return client.name
+          end
+        '';
       };
     };
 

@@ -215,7 +215,12 @@
           fidget_notify('F# workspaceLoad failed: ' .. vim.inspect(err), vim.log.levels.ERROR)
           return
         end
-        fidget_notify('F# loaded ' .. vim.fn.fnamemodify(sln_path, ':t') .. ' (' .. #projects .. ' projects)')
+        -- The client is always named `fsautocomplete`; the server behind it
+        -- can be ranvierautocomplete (FSHARP_LSP=ranvier), so show what the
+        -- server itself reported in `initialize`.
+        local info = client.server_info or {}
+        local server = (info.name or client.name) .. ' ' .. (info.version or "")
+        fidget_notify('F# loaded ' .. vim.fn.fnamemodify(sln_path, ':t') .. ' (' .. #projects .. ' projects) — ' .. server)
         local state = fsharp_load_state()
         state[client.config.root_dir] = sln_path
         fsharp_save_state(state)
