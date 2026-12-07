@@ -8,6 +8,9 @@
       };
       shellAliases = {
         v = "nvim";
+        # nvim with ranvierautocomplete as the F# language server (see the
+        # FSHARP_LSP switch in home/dev/nixvim/config/plugins.nix).
+        vr = "FSHARP_LSP=ranvier nvim";
         lg = "lazygit";
         dcu = "docker compose up -d";
         dcd = "docker compose down";
