@@ -50,6 +50,9 @@
 
   environment.systemPackages = [
     pkgs.tmux
+    # The workstation's terminal announces itself as xterm-kitty; without its
+    # terminfo entry tmux refuses to start over SSH.
+    pkgs.kitty.terminfo
     inputs.claude-config.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.nixvim-config.packages.${pkgs.stdenv.hostPlatform.system}.default
     # ssh to hosts only reachable through the router's SOCKS5, listed in
