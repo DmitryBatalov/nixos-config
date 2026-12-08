@@ -77,12 +77,7 @@
         modules = [./hosts/atlas];
       };
 
-      # The tunnel VPS. Built here and pushed, see hosts/vega.
-      vega = mkHost {
-        modules = [./hosts/vega];
-      };
-
-      # Second tunnel VPS, same profile as vega. See hosts/gamma.
+      # The tunnel VPS. Built here and pushed, see hosts/gamma.
       gamma = mkHost {
         modules = [./hosts/gamma];
       };

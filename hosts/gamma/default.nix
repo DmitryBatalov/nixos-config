@@ -98,10 +98,11 @@ in {
   # ============================= What this machine is =============================
 
   # A small rented VPS inside the country (1 vCPU, 1 GB RAM, 15 GB disk) that
-  # relays SSH to vega, the tunnel exit abroad. It exists so that clients
-  # know one domestic address, and the exit behind it can change in one
-  # place. See "Relay to vega" below. Its own sshd, on :443, is for
-  # administration and for ProxyJump.
+  # clients reach over WireGuard or SSH, and that carries their traffic
+  # abroad through Xray. It exists so that clients know one domestic address,
+  # and the exit behind it can change in one place. See "WireGuard exit via
+  # euler" below. Its sshd, on :443, is for administration and for the
+  # SSH-only clients' forwardings.
   #
   # Too small to evaluate nixpkgs, let alone build: the closure is built on
   # the workstation and pushed with
@@ -212,30 +213,6 @@ in {
     nameservers = ["46.254.22.138" "46.254.23.138"];
   };
 
-  # ============================= Relay to vega =============================
-
-  # TCP :2222 here is vega's sshd. The connection is passed through as is, so
-  # a client authenticates to vega and sees vega's host key; nothing about
-  # that client has to exist on this machine. To move every client to
-  # another exit, change the two addresses below.
-  networking.nat = {
-    enable = true;
-    externalInterface = "eth0";
-    forwardPorts = [
-      {
-        proto = "tcp";
-        sourcePort = 2222;
-        destination = "45.151.68.245:22";
-      }
-    ];
-    # The relayed connection leaves through the interface it came in on, so
-    # without this vega would answer the client directly and the client
-    # would drop the reply. The cost: vega sees every client as this host.
-    extraCommands = ''
-      iptables -w -t nat -A nixos-nat-post -o eth0 -p tcp -d 45.151.68.245 --dport 22 -j MASQUERADE
-    '';
-  };
-
   # ============================= WireGuard exit via euler =============================
 
   # A second way in, for people who should not need an SSH client. WireGuard
@@ -246,7 +223,7 @@ in {
   #
   # The exit's credentials are a vless:// client link, kept out of the
   # repository in wgExitLink (root, 0600). Without that file Xray does not
-  # start and peers get no traffic; the SSH relay above is unaffected.
+  # start and nobody gets traffic abroad; sshd itself is unaffected.
   # Peers are named only by address here; who is who is not written down
   # in this public repository.
 
@@ -278,7 +255,7 @@ in {
     trustedInterfaces = ["wg0"];
     # TPROXY hands every TCP and UDP packet from a peer to Xray, unless it is
     # meant for a private address. Only traffic arriving on wg0 is touched,
-    # so this host's own connections, the relay and sshd never go near it.
+    # so this host's own connections and sshd never go near it.
     extraCommands = ''
       ${pkgs.iproute2}/bin/ip rule del fwmark 1 lookup 100 2>/dev/null || true
       ${pkgs.iproute2}/bin/ip rule add fwmark 1 lookup 100
