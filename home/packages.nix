@@ -9,7 +9,7 @@
     pkgs.flameshot
     pkgs.unstable.telegram-desktop
     pkgs.libreoffice-qt
-    pkgs.freecad
+    pkgs.unstable.solidcraft
     # Slicer for the Bambu Lab printer, AMS included. Replaces bambu-studio,
     # whose meta.unfree keeps it out of the binary cache, so every nixpkgs bump
     # recompiled it locally (and ran the machine out of memory twice).
