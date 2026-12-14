@@ -49,16 +49,16 @@
     src = pkgs.fetchFromGitHub {
       owner = "quint-co";
       repo = "quint";
-      tag = "v0.33.0";
-      hash = "sha256-ywcK3GahcA/GWoKTAYr9lSU7k2r1OfA5OALp4f04Vxs=";
+      tag = "v0.35.0";
+      hash = "sha256-JUddMFMHoCHRcADCbGKNLz5FdfNpNVm8B9vx1UgNJaI=";
     };
   in
     pkgs.buildNpmPackage {
       pname = "quint-language-server";
-      version = "0.20.0";
+      version = "0.21.0";
       inherit src;
       sourceRoot = "${src.name}/vscode/quint-vscode/server";
-      npmDepsHash = "sha256-Y0p5mYc8JsjnsBz0MQCEZl41NoDQeq/zAwxNJBRA4fI=";
+      npmDepsHash = "sha256-/mAjoA/OSbyQx2xYcODnQbDxB3FP/o5wIxAl9uTYdMs=";
       npmBuildScript = "compile";
       # Upstream resolves this type-only import through the extension's parent
       # node_modules; vscode-languageserver exports the same type.
