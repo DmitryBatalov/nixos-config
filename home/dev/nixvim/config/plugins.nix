@@ -7,7 +7,9 @@
   # whole server down on startup. Keep the DOTNET_ROOT discovery, drop the
   # LD_LIBRARY_PATH injection, and let FSAC's own apphost RUNPATH supply ICU.
   fsautocomplete-cmd = let
-    sdk = pkgs.dotnetCorePackages.sdk_8_0;
+    # Must match FSAC's target framework (net10.0 since 0.87), or the
+    # fallback DOTNET_ROOT below has no runtime it can start on.
+    sdk = pkgs.dotnetCorePackages.sdk_10_0;
   in
     pkgs.writeShellScript "fsautocomplete-cmd" ''
       if dotnet=$(command -v dotnet) \
