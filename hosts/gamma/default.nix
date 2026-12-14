@@ -245,6 +245,14 @@ in {
         publicKey = "OtGYecgYDQPMtiGRBFams3NIpv/kGk35T+DmVhjbHEU=";
         allowedIPs = ["${wgNet}.4/32"];
       }
+      {
+        publicKey = "6WqZLiCSdfQxW8PMGwDVNUpOP9kXxGiG4ZQxrl9OsS0=";
+        allowedIPs = ["${wgNet}.5/32"];
+      }
+      {
+        publicKey = "Yqh56zr0scWDkyR8zocnOF1q/FemE9ZvEAN6OPhOBAs=";
+        allowedIPs = ["${wgNet}.6/32"];
+      }
     ];
   };
 
