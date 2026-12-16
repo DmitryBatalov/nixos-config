@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 
-if systemctl --user is-active --quiet ssh-tunnel; then
+# The proxy is the system's Xray when the host has one (local.proxy.exit),
+# else the user's ssh-tunnel.
+if systemctl cat xray.service >/dev/null 2>&1; then
+    scope=() unit=xray
+else
+    scope=(--user) unit=ssh-tunnel
+fi
+
+if systemctl "${scope[@]}" is-active --quiet "$unit"; then
     echo '{"text":"󰒄 :1081","alt":"connected","class":"connected","tooltip":"SOCKS5 proxy active on port 1081"}'
 else
     echo '{"text":"󰒃 :1081","alt":"disconnected","class":"disconnected","tooltip":"SOCKS5 proxy inactive"}'

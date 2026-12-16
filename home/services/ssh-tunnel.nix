@@ -29,7 +29,8 @@ in {
   # Keep the unit name for the existing Waybar controls. The listener remains
   # compatible with ssh -D, but instead of an SSH server it binds outgoing
   # connections to bindAddress, which the host routes into its tunnel.
-  systemd.user.services.ssh-tunnel = {
+  # With local.proxy.exit, the system's Xray listens on the port instead.
+  systemd.user.services.ssh-tunnel = lib.mkIf (!proxy.exit.enable) {
     Unit.Description = "Local SOCKS5 proxy over WireGuard";
     Service = {
       ExecStart = lib.concatStringsSep " " ([

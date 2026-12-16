@@ -32,12 +32,15 @@ in {
       '';
     };
 
-    # The local SOCKS5 address stays fixed: the user service, chromium flag and
+    # The local SOCKS5 address stays fixed: Xray, the chromium flag and the
     # nix-daemon environment all derive from it.
-    # Its traffic, and only its traffic, reaches the internet through wg0 below.
+    # Its traffic, and only its traffic, leaves through Xray straight to the
+    # exit server abroad, a nix cache mirror (the link is in
+    # /var/lib/xray-exit, root-only). Before 2026-12-16 it went over wg0 below
+    # to gamma, whose uplink now drops connections to hosting abroad.
     proxy = {
       nixDaemon.enable = true;
-      bindAddress = wgAddress;
+      exit.enable = true;
     };
 
     desktop = {
@@ -106,6 +109,8 @@ in {
     };
   };
 
+  # Unused by the proxy since it moved to local.proxy.exit (2026-12-16), kept to
+  # go back: exit.enable = false and bindAddress = wgAddress above.
   # A split tunnel through gamma and its Xray exit, carrying only what goes
   # through the SOCKS5 proxy. The tunnel's routes live in their own table,
   # not in the default route, and only packets sourced from wgAddress, where

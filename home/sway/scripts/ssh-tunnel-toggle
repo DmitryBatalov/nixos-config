@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
 
-if systemctl --user is-active --quiet ssh-tunnel; then
-    systemctl --user stop ssh-tunnel
+# The proxy is the system's Xray when the host has one (local.proxy.exit;
+# polkit lets this user start and stop it), else the user's ssh-tunnel.
+if systemctl cat xray.service >/dev/null 2>&1; then
+    scope=() unit=xray
 else
-    systemctl --user start ssh-tunnel
+    scope=(--user) unit=ssh-tunnel
+fi
+
+if systemctl "${scope[@]}" is-active --quiet "$unit"; then
+    systemctl "${scope[@]}" stop "$unit"
+else
+    systemctl "${scope[@]}" start "$unit"
 fi
