@@ -42,7 +42,7 @@
           # No access log: it would record every site visited.
           log: { loglevel: "warning", access: "none" },
           inbounds: [{
-            listen: "${cfg.socksAddress}",
+            listen: "${cfg.exit.listenAddress}",
             port: ${toString cfg.socksPort},
             protocol: "socks",
             settings: { auth: "noauth", udp: false }
@@ -118,6 +118,18 @@ in {
         description = ''
           The server's client link (vless://…), one line. Root-only and outside
           this repository: whoever reads it can use the server as this client.
+        '';
+      };
+
+      listenAddress = lib.mkOption {
+        type = lib.types.str;
+        default = cfg.socksAddress;
+        defaultText = lib.literalExpression "config.local.proxy.socksAddress";
+        example = "0.0.0.0";
+        description = ''
+          Address Xray listens on, when it differs from the one this machine's
+          own clients use: 0.0.0.0 serves the proxy to the LAN as well. It has
+          no authentication, and the firewall port is left for the host to open.
         '';
       };
     };

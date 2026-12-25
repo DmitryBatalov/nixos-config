@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   pkgs,
   username,
@@ -16,20 +17,24 @@
   # ============================= What this machine is =============================
 
   # A spare laptop as a headless box for containers and long Claude sessions,
-  # reached from the workstation over SSH. Deliberately holds no credentials:
-  # see local.server in modules/server.nix.
+  # reached from the workstation over SSH. Deliberately holds no credentials
+  # but the proxy's exit link: see local.server in modules/server.nix.
 
   local = {
     certs.russianTrusted.enable = true;
 
     networking.networkManager.enable = true;
 
-    # No tunnel of its own -- that would put a key to the tunnel host on a box
-    # where agents run unattended. The router already serves the same tunnel
-    # to the whole LAN.
+    # Serves the SOCKS5 proxy to the whole LAN, itself included, in place of
+    # the router that used to. The exit link is the one credential on this box:
+    # root-only, so the unattended agents cannot read it, and issued to atlas
+    # alone, so it can be revoked without touching any other client.
     proxy = {
-      socksAddress = "192.168.1.142";
       nixDaemon.enable = true;
+      exit = {
+        enable = true;
+        listenAddress = "0.0.0.0";
+      };
     };
 
     server = {
@@ -55,9 +60,9 @@
     pkgs.kitty.terminfo
     inputs.claude-config.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.nixvim-config.packages.${pkgs.stdenv.hostPlatform.system}.default
-    # ssh to hosts only reachable through the router's SOCKS5, listed in
+    # ssh to hosts only reachable through the SOCKS5 proxy, listed in
     # ~/.ssh/config (outside this repository):
-    #   ProxyCommand nc -X 5 -x 192.168.1.142:1081 %h %p
+    #   ProxyCommand nc -X 5 -x 127.0.0.1:1081 %h %p
     pkgs.netcat-openbsd
   ];
 
@@ -87,8 +92,8 @@
     };
   };
 
-  # Read by the claude wrapper: route its HTTP->SOCKS5 bridge to the router.
-  environment.sessionVariables.CLAUDE_SOCKS_UPSTREAM = "192.168.1.142:1081";
+  # The SOCKS5 proxy, for the LAN (local.proxy.exit above).
+  networking.firewall.allowedTCPPorts = [config.local.proxy.socksPort];
 
   # Plugged in around the clock: holding a ThinkPad battery at 100% wears it
   # out within a year or two. 55-60% ages it least while still leaving hours
