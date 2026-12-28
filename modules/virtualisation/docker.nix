@@ -66,6 +66,14 @@ in {
         # this stays off: setting it globally would also move tools that open
         # the socket directly rather than going through the CLI.
         setSocketVariable = !cfg.enable;
+        # BuildKit sizes its cache limit from the disk: 1.3 TiB here, and it did
+        # grow to 860 GB. The reserve is what keeps the package caches
+        # (RUN --mount=type=cache) from being cut to 512 MB.
+        daemon.settings.builder.gc = {
+          enabled = true;
+          defaultMaxUsedSpace = "50GB";
+          defaultReservedSpace = "50GB";
+        };
       };
 
       # kind needs the cpuset controller delegated to the user slice to run
