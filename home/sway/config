@@ -7,6 +7,10 @@
 # Font for window titles.
 font pango: JetBrains Mono Nerd Font 10
 
+# Letters are bound with --to-code, i.e. to the physical key, so that they
+# keep working while the Russian layout is active. Digits, arrows and named
+# keys are the same in both layouts and do not need it.
+
 # set the mod key to the winkey:
 set $mod Mod4
 
@@ -82,10 +86,10 @@ bindsym $mod+Shift+0    move container to workspace  $ws10
 
 # resize window (you can also use the mouse for that)
 mode "resize" {
-        bindsym $left resize shrink width 10 px or 10 ppt
-        bindsym $down resize grow height 10 px or 10 ppt
-        bindsym $up resize shrink height 10 px or 10 ppt
-        bindsym $right resize grow width 10 px or 10 ppt
+        bindsym --to-code $left resize shrink width 10 px or 10 ppt
+        bindsym --to-code $down resize grow height 10 px or 10 ppt
+        bindsym --to-code $up resize shrink height 10 px or 10 ppt
+        bindsym --to-code $right resize grow width 10 px or 10 ppt
 
         # same bindings, but for the arrow keys
         bindsym Left resize shrink width 10 px or 10 ppt
@@ -96,10 +100,10 @@ mode "resize" {
         # back to normal: Enter or Escape or $mod+r
         bindsym Return mode "default"
         bindsym Escape mode "default"
-        bindsym $mod+r mode "default"
+        bindsym --to-code $mod+r mode "default"
 }
 
-bindsym $mod+r mode "resize"
+bindsym --to-code $mod+r mode "resize"
 
 ######################################
 # keybindings for different actions: #
@@ -109,10 +113,10 @@ bindsym $mod+r mode "resize"
 bindsym $mod+Return exec ${TERMINAL:-kitty}
 
 # open tmux project session picker
-bindsym $mod+Shift+t exec ~/.config/tmux/scripts/tmux-sessions.sh
+bindsym --to-code $mod+Shift+t exec ~/.config/tmux/scripts/tmux-sessions.sh
 
 # open cheat sheet picker (PDFs built from home/cheatsheets/sheets)
-bindsym $mod+Shift+s exec ~/.config/sway/scripts/cheatsheets
+bindsym --to-code $mod+Shift+s exec ~/.config/sway/scripts/cheatsheets
 
 # Cheat sheets live in the scratchpad, floating over the current workspace;
 # $mod+c shows / hides them. Match on app_id alone: zathura maps titled
@@ -122,24 +126,24 @@ bindsym $mod+Shift+s exec ~/.config/sway/scripts/cheatsheets
 for_window [app_id="org.pwmt.zathura"] floating enable, \
     resize set width 90 ppt height 90 ppt, move position center, \
     move scratchpad, scratchpad show
-bindsym $mod+c [app_id="org.pwmt.zathura"] scratchpad show
+bindsym --to-code $mod+c [app_id="org.pwmt.zathura"] scratchpad show
 
 # kill focused window
-bindsym $mod+q kill
+bindsym --to-code $mod+q kill
 
 # exit-menu
-bindsym $mod+Shift+e exec ~/.config/sway/scripts/powermenu
+bindsym --to-code $mod+Shift+e exec ~/.config/sway/scripts/powermenu
 
 # Lock the system.
 # Ctrl is required: bare $mod+l is focus right, and a lock on a navigation key
 # turns every mis-hit while switching windows into a locked screen.
-bindsym $mod+Ctrl+l exec ~/.config/sway/scripts/lock
+bindsym --to-code $mod+Ctrl+l exec ~/.config/sway/scripts/lock
 
 # reload the configuration file
-bindsym $mod+Shift+c reload
+bindsym --to-code $mod+Shift+c reload
 
 # sway has no in-place restart; reload is the equivalent
-bindsym $mod+Shift+r reload
+bindsym --to-code $mod+Shift+r reload
 
 # keybinding in fancy rofi (automated):
 bindsym F1 exec ~/.config/sway/scripts/keyhint-2
@@ -150,10 +154,10 @@ bindsym XF86MonBrightnessUp exec brightnessctl set +10% && notify-send -h string
 bindsym XF86MonBrightnessDown exec brightnessctl set 10%- && notify-send -h string:x-dunst-stack-tag:brightness "Brightness - $(brightnessctl -m | cut -d, -f4)"
 
 # change focus
-bindsym $mod+$left focus left
-bindsym $mod+$down focus down
-bindsym $mod+$up focus up
-bindsym $mod+$right focus right
+bindsym --to-code $mod+$left focus left
+bindsym --to-code $mod+$down focus down
+bindsym --to-code $mod+$up focus up
+bindsym --to-code $mod+$right focus right
 
 # alternatively, you can use the cursor keys:
 bindsym $mod+Left focus left
@@ -162,10 +166,10 @@ bindsym $mod+Up focus up
 bindsym $mod+Right focus right
 
 # move focused window
-bindsym $mod+Shift+$left move left
-bindsym $mod+Shift+$down move down
-bindsym $mod+Shift+$up move up
-bindsym $mod+Shift+$right move right
+bindsym --to-code $mod+Shift+$left move left
+bindsym --to-code $mod+Shift+$down move down
+bindsym --to-code $mod+Shift+$up move up
+bindsym --to-code $mod+Shift+$right move right
 
 # alternatively, you can use the cursor keys:
 bindsym $mod+Shift+Left move left
@@ -174,16 +178,16 @@ bindsym $mod+Shift+Up move up
 bindsym $mod+Shift+Right move right
 
 # next window opens beside the focused one / below it
-bindsym $mod+b splith
-bindsym $mod+v splitv
+bindsym --to-code $mod+b splith
+bindsym --to-code $mod+v splitv
 
 # enter fullscreen mode for the focused container
-bindsym $mod+f fullscreen toggle
+bindsym --to-code $mod+f fullscreen toggle
 
 # change container layout (stacked, tabbed, toggle split)
-bindsym $mod+s layout stacking
-bindsym $mod+w layout tabbed
-bindsym $mod+e layout toggle split
+bindsym --to-code $mod+s layout stacking
+bindsym --to-code $mod+w layout tabbed
+bindsym --to-code $mod+e layout toggle split
 
 # toggle tiling / floating
 bindsym $mod+Shift+space floating toggle
@@ -192,10 +196,10 @@ bindsym $mod+Shift+space floating toggle
 bindsym $mod+space focus mode_toggle
 
 # focus the parent container
-bindsym $mod+a focus parent
+bindsym --to-code $mod+a focus parent
 
 # open new empty workspace
-bindsym $mod+Shift+n exec ~/.config/sway/scripts/empty_workspace
+bindsym --to-code $mod+Shift+n exec ~/.config/sway/scripts/empty_workspace
 
 # Multimedia Keys
 
@@ -215,11 +219,11 @@ bindsym XF86AudioPrev exec playerctl previous
 
 # Redirect sound to headphones
 ## App shortcuts
-bindsym $mod+n exec nautilus
-bindsym $mod+o exec obsidian
+bindsym --to-code $mod+n exec nautilus
+bindsym --to-code $mod+o exec obsidian
 
 # Power Profiles menu switcher (rofi)
-bindsym $mod+Shift+p exec ~/.config/sway/scripts/power-profiles
+bindsym --to-code $mod+Shift+p exec ~/.config/sway/scripts/power-profiles
 
 ##########################################
 # configuration for workspace behaviour: #
@@ -350,13 +354,13 @@ input type:keyboard {
 # Application menu handled by rofi: #
 #####################################
 
-bindsym $mod+d exec rofi -modi drun -show drun \
+bindsym --to-code $mod+d exec rofi -modi drun -show drun \
 		-config ~/.config/rofi/rofidmenu.rasi
 
-bindsym $mod+Shift+d exec rofi -modi run -show run \
+bindsym --to-code $mod+Shift+d exec rofi -modi run -show run \
 		-config ~/.config/rofi/rofidmenu.rasi
 
-bindsym $mod+t exec rofi -show window \
+bindsym --to-code $mod+t exec rofi -show window \
 		-config ~/.config/rofi/rofidmenu.rasi
 
 bindsym Print exec flameshot gui
