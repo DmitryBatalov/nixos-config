@@ -8,12 +8,20 @@
       options.desc = "Exit terminal mode";
     }
 
-    # Clear highlights on search when pressing <Esc> in normal mode
-    #  See `:help hlsearch`
+    # Clear search highlights and extra cursors when pressing <Esc> in normal
+    # mode. The default key for the cursors, <C-l>, moves between windows here.
+    #  See `:help hlsearch` and `:help multicursor`
     {
       mode = "n";
       key = "<Esc>";
-      action = "<cmd>nohlsearch<CR>";
+      action.__raw = ''
+        function()
+          vim.cmd.nohlsearch()
+          local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+          vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+        end
+      '';
+      options.desc = "Clear search highlights and extra cursors";
     }
 
     # Keybinds to make split navigation easier.
