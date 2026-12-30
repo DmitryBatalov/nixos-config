@@ -489,15 +489,32 @@ in {
             desc = "[L]SP [O]utgoing calls";
           };
         };
+        # Jump and show the message in a float, as the deprecated goto_prev and
+        # goto_next did; jump() alone only moves the cursor.
+        extra = let
+          jump = count: ''
+            function()
+              vim.diagnostic.jump({
+                count = ${toString count},
+                on_jump = function(_, bufnr)
+                  vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+                end,
+              })
+            end
+          '';
+        in [
+          {
+            key = "[d";
+            action.__raw = jump (-1);
+            options.desc = "Previous [D]iagnostic";
+          }
+          {
+            key = "]d";
+            action.__raw = jump 1;
+            options.desc = "Next [D]iagnostic";
+          }
+        ];
         diagnostic = {
-          "[d" = {
-            action = "goto_prev";
-            desc = "Previous [D]iagnostic";
-          };
-          "]d" = {
-            action = "goto_next";
-            desc = "Next [D]iagnostic";
-          };
           "<leader>ld" = {
             action = "open_float";
             desc = "[L]SP [D]iagnostic Float";

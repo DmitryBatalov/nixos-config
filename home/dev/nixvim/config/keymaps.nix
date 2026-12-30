@@ -344,7 +344,7 @@
             style = "minimal",
             border = "rounded",
           })
-          vim.keymap.set("n", "q", "<cmd>close<CR>", { buffer = buf })
+          vim.keymap.set("n", "q", "<cmd>close<CR>", { buf = buf })
         end
       '';
       options = {

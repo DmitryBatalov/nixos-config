@@ -25,14 +25,14 @@
   autoCmd = [
     # Highlight when yanking (copying) text
     #  Try it with `yap` in normal mode
-    #  See `:help vim.hl.on_yank()`
+    #  See `:help vim.hl.hl_op()`
     {
       event = ["TextYankPost"];
       desc = "Highlight when yanking (copying) text";
       group = "kickstart-highlight-yank";
       callback.__raw = ''
         function()
-          vim.hl.on_yank()
+          vim.hl.hl_op()
         end
       '';
     }
@@ -207,7 +207,7 @@
         return
       end
       local docs = vim.tbl_map(function(p)
-        return { Uri = vim.uri_from_fname(p) }
+        return { Uri = vim.uri.from_fname(p) }
       end, projects)
       vim.g.fsharp_workspace = { solution = sln_path, projects = {}, loading = true }
       client:request('fsharp/workspaceLoad', { TextDocuments = docs }, function(err)
